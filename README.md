@@ -32,6 +32,26 @@ only the cis regions are downloaded.
 | Negative control | Senile cataract (PheCode 366.2) | Million Veteran Program | GCST90477674 |
 | LD reference | Phased genotypes, 525 unrelated European individuals | 1000 Genomes high-coverage panel | — |
 
+## Harmonized data shipped with this repository
+
+`data/` holds the harmonized, instrument-level datasets actually used for every
+target × outcome pair in the manuscript (21 files, one per pair, named
+`<target>__<outcome>.tsv`). Each row is one instrument, with the exposure
+estimate (`bx`, `sx`, `px`, `eaf`), the outcome estimate aligned to the same
+effect allele (`by`, `sy`, `py`, `eaf_y`) and `bx_inhibition`, the exposure
+estimate sign-flipped so that all effects are per 1-SD genetically *lower*
+protein level. These are derived values, not redistributed source files.
+
+They let the primary analysis be reproduced with no network access and no
+downloads:
+
+```
+python3 -I code/reproduce_from_data.py data
+```
+
+This recomputes every inverse-variance weighted estimate and the MVP + UK Biobank
+meta-analysis (fixed-effect and random-effects) reported in the manuscript.
+
 ## Requirements
 
 Python 3.13 with the packages pinned in `requirements.txt`
@@ -56,6 +76,7 @@ python3 -I code/mr_ukb.py   data     # UK Biobank replication and fixed-effect c
 python3 -I code/full.py     data     # all outcomes x targets x methods; coloc.abf; KLKB1; Steiger; power
 python3 -I code/mvmr.py     data     # multivariable MR with FinnGen VTE liability; conditional F
 python3 -I code/meta_re.py  out      # fixed-effect vs DerSimonian-Laird random effects (Table S7)
+python3 -I code/reproduce_from_data.py data   # recompute the primary estimates from the shipped data alone
 python3 -I code/figs.py     out      # Figures 1-4
 python3 -I code/tables.py   out      # Tables 1-2
 python3 -I code/supp.py     out      # Supplementary Tables S1-S7
@@ -84,6 +105,8 @@ wrappers around an existing MR package.
 - `steiger.tsv`, `power.tsv` — directionality and minimal detectable odds ratios (Supplementary Table S6)
 - `meta_re.tsv` — fixed-effect versus random-effects meta-analysis (Supplementary Table S7)
 - `klkb1_info.json` — which FXI instruments are also associated with plasma prekallikrein
+
+The harmonized instrument-level data behind these results are in `data/` (see above).
 
 ## License
 

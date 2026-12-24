@@ -66,21 +66,27 @@ directory as a positional argument.
 
 ## Running the analysis
 
+Every script takes its directories as command-line arguments and writes nothing outside
+them, so the repository can be cloned and run from any location:
+
 ```
-mkdir -p data out
-python3 -I code/fetch.py    data     # stream the cis regions of each summary-statistics file
-python3 -I code/ldref.py    data     # build the 1000G EUR genotype matrices used for LD
-python3 -I code/mr.py       data     # instrument selection, clumping, harmonization, Wald/IVW
-python3 -I code/mr_sens.py  data     # lead-variant, r2<0.001 clumping and PCA-IVW sensitivity
-python3 -I code/mr_ukb.py   data     # UK Biobank replication and fixed-effect combination
-python3 -I code/full.py     data     # all outcomes x targets x methods; coloc.abf; KLKB1; Steiger; power
-python3 -I code/mvmr.py     data     # multivariable MR with FinnGen VTE liability; conditional F
-python3 -I code/meta_re.py  out      # fixed-effect vs DerSimonian-Laird random effects (Table S7)
-python3 -I code/reproduce_from_data.py data   # recompute the primary estimates from the shipped data alone
-python3 -I code/figs.py     out      # Figures 1-4
-python3 -I code/tables.py   out      # Tables 1-2
-python3 -I code/supp.py     out      # Supplementary Tables S1-S7
+mkdir -p data out figures
+python3 -I code/fetch.py    data          # stream the cis regions of each summary-statistics file
+python3 -I code/ldref.py    data          # build the 1000G EUR genotype matrices used for LD
+python3 -I code/mr.py       data          # instrument selection, clumping, harmonization, Wald/IVW
+python3 -I code/mr_sens.py  data out      # lead-variant, r2<0.001 clumping and PCA-IVW sensitivity
+python3 -I code/mr_ukb.py   data out      # UK Biobank replication and fixed-effect combination
+python3 -I code/full.py     data out      # all outcomes x targets x methods; coloc.abf; KLKB1; Steiger; power
+python3 -I code/mvmr.py     data out      # multivariable MR with FinnGen VTE liability; conditional F
+python3 -I code/meta_re.py  out           # fixed-effect vs DerSimonian-Laird random effects (Table S7)
+python3 -I code/figs.py     data out figures   # Figures 1-4
+python3 -I code/tables.py   figures       # Tables 1-2
+python3 -I code/supp.py     out figures   # Supplementary Tables S1-S7
 ```
+
+Each script takes the directories it reads from first and the directory it writes to last;
+they default to `data`, `out` and `figures` under the current working directory. The analysis
+scripts were run from an unrelated working directory to check that no path is assumed.
 
 ## Methods implemented
 

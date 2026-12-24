@@ -1,4 +1,11 @@
-import sys; sys.path.insert(0, "/home/claude"); sys.argv = [sys.argv[0], "/home/claude/data"]
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # so sibling modules import under python3 -I
+D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "data"
+O = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else "out"
+FIG = os.path.abspath(sys.argv[3]) if len(sys.argv) > 3 else "figures"
+os.makedirs(FIG, exist_ok=True)
+sys.argv = [sys.argv[0], D]  # mr.py reads its data directory from argv[1]
 import json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -11,10 +18,9 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.linewid
 COL = {"F11": "#257de0", "F2": "#f47230", "F10": "#00b894"}
 MK = {"F11": "o", "F2": "s", "F10": "D"}
 NAME = {"F11": "Factor XI (F11)", "F2": "Prothrombin (F2)", "F10": "Factor X (F10)"}
-O = "/home/claude/figs"; import os; os.makedirs(O, exist_ok=True)
-R = pd.read_csv("/home/claude/out/mr_results.tsv", sep="\t")
-C = json.load(open("/home/claude/out/gate_ukb_combined.json"))
-M = json.load(open("/home/claude/out/mvmr.json"))
+R = pd.read_csv(f"{O}/mr_results.tsv", sep="\t")
+C = json.load(open(f"{O}/gate_ukb_combined.json"))
+M = json.load(open(f"{O}/mvmr.json"))
 Z = mr.Z983
 
 def get(t, o, m="IVW_r2<0.1 (primary)"):
@@ -22,9 +28,9 @@ def get(t, o, m="IVW_r2<0.1 (primary)"):
     return r.OR, r.lo983, r.hi983, r.p
 
 def save(fig, name):
-    fig.savefig(f"{O}/{name}.png", dpi=400, bbox_inches="tight", facecolor="white")
-    fig.savefig(f"{O}/{name}.tiff", dpi=400, bbox_inches="tight", facecolor="white", pil_kwargs={"compression": "tiff_lzw"})
-    fig.savefig(f"{O}/{name}.pdf", bbox_inches="tight", facecolor="white")
+    fig.savefig(f"{FIG}/{name}.png", dpi=400, bbox_inches="tight", facecolor="white")
+    fig.savefig(f"{FIG}/{name}.tiff", dpi=400, bbox_inches="tight", facecolor="white", pil_kwargs={"compression": "tiff_lzw"})
+    fig.savefig(f"{FIG}/{name}.pdf", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 def forest(ax, rows, xlim, xticks, title, null=1.0, show_text=True):
@@ -111,7 +117,7 @@ def fig4():
 def fig3():
     fig, axs = plt.subplots(3, 2, figsize=(7.4, 6.2), sharex="col")
     cc = json.load(open("/dev/null")) if False else None
-    co = pd.read_csv("/home/claude/out/coloc.tsv", sep="\t")
+    co = pd.read_csv(f"{O}/coloc.tsv", sep="\t")
     for j, g in enumerate(["F11", "F2"]):
         x = mr.load_pqtl(g); ref, G = mr.load_ld(g)
         lead = x[(x.eaf > 0.01) & (x.eaf < 0.99)].sort_values("px").iloc[0]

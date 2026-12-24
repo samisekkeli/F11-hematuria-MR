@@ -1,3 +1,6 @@
+import os, sys
+OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "out"
+os.makedirs(OUT, exist_ok=True)
 from docx import Document
 from docx.shared import Pt, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -46,4 +49,4 @@ table(["Target (gene)", "Drug class mimicked", "Cis variants P < 5×10⁻⁸", "
   ["Factor X (F10)", "Apixaban, rivaroxaban, edoxaban", "284", "21", "109 (27–605)", "0.042", "rs547138 (A; +0.15)", "0.242"]],
  [3.0, 4.2, 2.6, 3.0, 2.6, 2.4, 4.2, 2.8])
 note("Clumping used 1000 Genomes European LD; R² is approximated as Σ2·EAF·(1−EAF)·β² across clumped instruments. Colocalization: coloc.abf, priors p1 = p2 = 1×10⁻⁴, p12 = 1×10⁻⁵, FinnGen VTE. Full instrument lists are given in Supplementary Table S2.")
-d.save("/home/claude/figs/Tables_1-2_v1.docx")
+d.save(os.path.join(OUT, "Tables_1-2.docx"))

@@ -1,8 +1,13 @@
 """Full analysis: all outcomes x targets x methods; colocalization; KLKB1; Steiger; power."""
-import sys; sys.path.insert(0, "/home/claude"); sys.argv = [sys.argv[0], "/home/claude/data"]
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # so sibling modules import under python3 -I
+D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "data"
+O = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else "out"
+os.makedirs(O, exist_ok=True)
+sys.argv = [sys.argv[0], D]  # mr.py reads its data directory from argv[1]
 import mr, numpy as np, pandas as pd, json
 from scipy import stats
-D = "/home/claude/data"; O = "/home/claude/out"
 Z = mr.Z983
 
 # ---------- outcome loaders (return pos-keyed or rsid-keyed frames with ea_y, oa_y, by, sy, eaf_y, py) ----------

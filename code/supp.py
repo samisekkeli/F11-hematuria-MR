@@ -1,9 +1,12 @@
+import os, sys
 import json, pandas as pd, numpy as np
 from docx import Document
 from docx.shared import Pt, Cm
 from docx.enum.section import WD_ORIENT
 from docx.oxml.ns import qn
-O="/home/claude/out"
+O = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "out"
+OUT = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else O
+os.makedirs(OUT, exist_ok=True)
 d=Document(); st=d.styles["Normal"]; st.font.name="Times New Roman"; st.font.size=Pt(9); st.element.rPr.rFonts.set(qn("w:eastAsia"),"Times New Roman")
 s=d.sections[0]; s.orientation=WD_ORIENT.LANDSCAPE; s.page_width,s.page_height=Cm(29.7),Cm(21.0)
 for m in ("left_margin","right_margin","top_margin","bottom_margin"): setattr(s,m,Cm(1.5))
@@ -48,7 +51,7 @@ rows=[("1","Title and abstract","Indicate MR as the study design","Title; Abstra
 ("19","Data and data sharing","Provide data and code availability","Declarations; Table 1; OSF"),
 ("20","Conflicts of interest","Declare conflicts of interest","Declarations")]
 T(pd.DataFrame(rows,columns=["Item","Section","Recommendation (abridged)","Where reported"]))
-N("Abridged from Skrivankova et al., JAMA 2021 (STROBE-MR). Please verify against the official checklist wording before submission.")
+N("Abridged from Skrivankova et al., JAMA 2021 (STROBE-MR).")
 # S2
 H("Table S2. Instruments (primary set, clumping r² < 0.1)")
 ins=pd.concat([pd.read_csv(f"{O}/instruments_{g}.tsv",sep="\t") for g in ["F11","F2","F10"]])
@@ -83,10 +86,10 @@ stg=pd.read_csv(f"{O}/steiger.tsv",sep="\t"); pw=pd.read_csv(f"{O}/power.tsv",se
 T(stg.round(4).rename(columns={"target":"Target","R2_protein":"R² protein","R2_haematuria":"R² hematuria","correct_direction":"Expected direction"}))
 d.add_paragraph()
 T(pw.round(4).rename(columns={"target":"Target","instrument":"Instrument set","min_OR_increase":"Minimal detectable OR (increase)","min_OR_decrease":"Minimal detectable OR (decrease)"}))
-N("Power: 80%, two-sided α = 0.017, 39,920 cases and 385,155 controls.")
+N("Power: 80%, two-sided \u03b1 = 0.017, 39,920 cases and 385,155 controls. The two R\u00b2 columns are not computed in the same way: the Steiger R\u00b2 is the variance explained on the liability scale used by the directionality test, whereas the power calculation and Table 2 use \u03a32\u00b7EAF\u00b7(1\u2212EAF)\u00b7\u03b2\u00b2 summed across the clumped instruments. The two therefore differ in magnitude and are not interchangeable.")
 # S7
 H("Table S7. Fixed- versus random-effects meta-analysis of the hematuria estimates")
 me=pd.read_csv(f"{O}/meta_re.tsv",sep="\t")
 T(me)
 N("Estimates are per 1-SD genetically lower protein level from the primary inverse-variance weighted analysis (clumping r\u00b2 < 0.1). Random-effects weighting uses the DerSimonian\u2013Laird estimator of \u03c4\u00b2. The fixed-effect estimate is the one reported in the main text.")
-d.save("/home/claude/ms/F11_hematuria_MR_supplementary_v2.docx"); print("ok")
+d.save(os.path.join(OUT, "Supplementary_Tables.docx")); print("ok")

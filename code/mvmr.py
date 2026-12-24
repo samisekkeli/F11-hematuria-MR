@@ -1,8 +1,13 @@
 """MVMR: protein (cis) + VTE liability (genome-wide FinnGen) -> haematuria (MVP EUR)."""
-import sys; sys.path.insert(0, "/home/claude"); sys.argv = [sys.argv[0], "/home/claude/data"]
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # so sibling modules import under python3 -I
+D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "data"
+O = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else "out"
+os.makedirs(O, exist_ok=True)
+sys.argv = [sys.argv[0], D]  # mr.py reads its data directory from argv[1]
 import mr, full, numpy as np, pandas as pd, pysam, json
 from scipy import stats
-D = "/home/claude/data"; O = "/home/claude/out"
 EBI = "https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/"
 PQ = {"F11": "GCST90469001-GCST90470000/GCST90469165/harmonised/GCST90469165.h.tsv.gz",
       "F2": "GCST90469001-GCST90470000/GCST90469169/harmonised/GCST90469169.h.tsv.gz",

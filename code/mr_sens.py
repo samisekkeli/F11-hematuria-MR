@@ -1,7 +1,12 @@
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)  # so sibling modules import under python3 -I
+D = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "data"
+O = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else "out"
+os.makedirs(O, exist_ok=True)
+sys.argv = [sys.argv[0], D]  # mr.py reads its data directory from argv[1]
 import sys
 import sys, numpy as np, pandas as pd
-sys.path.insert(0,"/home/claude")
-sys.argv=[sys.argv[0],"/home/claude/data"]
 import mr
 from scipy import stats
 def pca_ivw(bx,by,sy,R,thr=0.99):
